@@ -7,6 +7,9 @@ const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-sans" }
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
+// Halaman yang membaca database dirender saat request, bukan saat build Netlify.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "KosRank – Temukan Kos Terbaik di Depok",
   description:

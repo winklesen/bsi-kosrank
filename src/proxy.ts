@@ -1,9 +1,12 @@
-import { auth } from "@/auth"
+import NextAuth from "next-auth"
+import { authConfig } from "@/auth.config"
 import { NextResponse } from "next/server"
+
+const { auth } = NextAuth(authConfig)
 
 export const proxy = auth((req) => {
   const { pathname } = req.nextUrl
-  const role = (req.auth?.user as any)?.role
+  const role = (req.auth?.user as { role?: string } | undefined)?.role
 
   // Admin routes
   if (pathname.startsWith("/admin")) {
