@@ -4,7 +4,7 @@ Baseline deployment yang sudah terbukti: 2026-11-10, `winklesen/main` @ `0634008
 
 ## Integrasi Faiz 2026-11-23
 
-Cabang kerja `chore/kosrank-latest` berasal dari `MuhammadFaiz10/kosrank` @ `03b7ad5`. Konfigurasi Netlify, pemisahan autentikasi Edge, dan Docker lokal diambil dari `winklesen/bsi-kosrank`; kode aplikasi, model SAW, dan schema Prisma tetap mengikuti Faiz. Hasil integrasi ini **belum masuk `winklesen/main` atau dideploy**.
+Cabang kerja `chore/kosrank-latest` berasal dari `MuhammadFaiz10/kosrank` @ `03b7ad5`. Konfigurasi Netlify, pemisahan autentikasi Edge, dan Docker lokal diambil dari `winklesen/bsi-kosrank`; kode aplikasi, model SAW, dan schema Prisma tetap mengikuti Faiz. Migrasi database v2 harus selesai sebelum cabang ini digabung ke `winklesen/main`. Periksa GitHub dan Netlify untuk status rilis terkini.
 
 Schema Faiz memiliki perubahan dibanding schema database v2 yang tercatat di bawah: enum peran `SUPER_ADMIN`/`SELLER` menjadi `ADMIN`/`USER`, ada tabel `RatingKecocokan`, serta perubahan kolom `Kos` dan `User`. Sebelum mengarahkan Netlify ke hasil integrasi, tinjau data v2, siapkan perubahan database terarah beserta rollback, lalu uji aplikasi pada database lokal atau staging. Jangan menjalankan `prisma db push` atau seeder pada database deployment tanpa verifikasi target dan rencana migrasi.
 
@@ -16,7 +16,7 @@ Schema Faiz memiliki perubahan dibanding schema database v2 yang tercatat di baw
 URL: `https://bsi-kosrank.netlify.app` dan `https://bsi-kosrank-old.netlify.app`. Repo GitHub: `winklesen/bsi-kosrank` (remote `winklesen`; jangan push ke `MuhammadFaiz10/kosrank`). Supabase: org BSI, region Singapore, free.
 
 ## Alur kerja sehari-hari
-Untuk kode yang sudah cocok dengan schema database, `git push` ke branch terkait memicu auto-deploy Netlify (build `npx prisma generate && npm run build`, Node 22, `@netlify/plugin-nextjs`, lihat `netlify.toml`). Integrasi Faiz di atas belum memenuhi syarat tersebut.
+Untuk kode yang sudah cocok dengan schema database, `git push` ke branch terkait memicu auto-deploy Netlify (build `npx prisma generate && npm run build`, Node 22, `@netlify/plugin-nextjs`, lihat `netlify.toml`). Integrasi Faiz memerlukan migrasi v2 pada [handoff integrasi](handoff/2026-11-23-faiz-deploy-integration.md) sebelum push ke `winklesen/main`.
 
 | Perubahan | Yang harus dilakukan |
 |---|---|

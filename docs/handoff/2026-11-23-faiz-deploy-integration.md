@@ -1,6 +1,6 @@
 # Handoff: Integrasi Faiz terbaru dengan konfigurasi deploy KosRank
 
-Status: integrasi pada cabang kerja untuk review; migrasi database v2 belum dilakukan. Belum ada merge ke `winklesen/main` atau deploy.
+Status catatan: kesiapan pra-rilis pada 2026-11-23. Periksa GitHub, catatan migrasi Supabase, dan Netlify untuk status merge/deploy terkini.
 
 ## Sasaran dan posisi kerja
 
@@ -29,7 +29,7 @@ Schema v2 deployment lama memakai peran `SUPER_ADMIN`/`SELLER`, sedangkan Faiz m
 
 Pilihan peran dari pengguna: `SUPER_ADMIN` menjadi `ADMIN`; dua `SELLER` menjadi `USER`. Kedua akun lama itu kehilangan akses pengelolaan kos pada kode Faiz. Jangan jalankan `prisma/seed.ts` pada database v2.
 
-### Rencana migrasi v2 yang belum dijalankan
+### Rencana migrasi v2
 
 1. Catat ulang tip `winklesen/main`, status database, dan jumlah peran. Tambahkan enum `ADMIN` sebagai perubahan schema tersendiri; PostgreSQL baru dapat memakai enum baru setelah transaksi penambahannya selesai.
 
