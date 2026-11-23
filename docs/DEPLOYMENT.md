@@ -1,6 +1,12 @@
 # Deployment: Netlify + Supabase
 
-Baseline: 2026-11-10, `main` @ `0634008`, `old` @ `53a1759`. Dua versi online, masing-masing dengan database sendiri.
+Baseline deployment yang sudah terbukti: 2026-11-10, `winklesen/main` @ `0634008` dan `winklesen/old` @ `53a1759`. Dua versi saat itu online, masing-masing dengan database sendiri. Status layanan saat ini belum diperiksa ulang.
+
+## Integrasi Faiz 2026-11-23
+
+Cabang kerja `chore/kosrank-latest` berasal dari `MuhammadFaiz10/kosrank` @ `03b7ad5`. Konfigurasi Netlify, pemisahan autentikasi Edge, dan Docker lokal diambil dari `winklesen/bsi-kosrank`; kode aplikasi, model SAW, dan schema Prisma tetap mengikuti Faiz. Migrasi database v2 harus selesai sebelum cabang ini digabung ke `winklesen/main`. Periksa GitHub dan Netlify untuk status rilis terkini.
+
+Schema Faiz memiliki perubahan dibanding schema database v2 yang tercatat di bawah: enum peran `SUPER_ADMIN`/`SELLER` menjadi `ADMIN`/`USER`, ada tabel `RatingKecocokan`, serta perubahan kolom `Kos` dan `User`. Sebelum mengarahkan Netlify ke hasil integrasi, tinjau data v2, siapkan perubahan database terarah beserta rollback, lalu uji aplikasi pada database lokal atau staging. Jangan menjalankan `prisma db push` atau seeder pada database deployment tanpa verifikasi target dan rencana migrasi.
 
 | Versi | Branch | Isi | Site Netlify (id) | Supabase (ref) |
 |---|---|---|---|---|
@@ -10,7 +16,7 @@ Baseline: 2026-11-10, `main` @ `0634008`, `old` @ `53a1759`. Dua versi online, m
 URL: `https://bsi-kosrank.netlify.app` dan `https://bsi-kosrank-old.netlify.app`. Repo GitHub: `winklesen/bsi-kosrank` (remote `winklesen`; jangan push ke `MuhammadFaiz10/kosrank`). Supabase: org BSI, region Singapore, free.
 
 ## Alur kerja sehari-hari
-**Cukup `git push` ke branch terkait.** Netlify auto-deploy (build `npx prisma generate && npm run build`, Node 22, `@netlify/plugin-nextjs`, lihat `netlify.toml`). Tidak perlu migrate atau seed ulang selama schema dan data tidak berubah.
+Untuk kode yang sudah cocok dengan schema database, `git push` ke branch terkait memicu auto-deploy Netlify (build `npx prisma generate && npm run build`, Node 22, `@netlify/plugin-nextjs`, lihat `netlify.toml`). Integrasi Faiz memerlukan migrasi v2 pada [handoff integrasi](handoff/2026-11-23-faiz-deploy-integration.md) sebelum push ke `winklesen/main`.
 
 | Perubahan | Yang harus dilakukan |
 |---|---|
@@ -26,8 +32,8 @@ Hanya nama; nilai tidak ada di repo.
 - `AUTH_TRUST_HOST`: hanya bisa diset sebagai secret.
 Konteks "all" ditolak Netlify; set per konteks `production`.
 
-## Kondisi database sekarang
-- Skema sama dengan `prisma/schema.prisma`, RLS aktif.
+## Snapshot database pada 2026-11-10
+- Skema saat itu sama dengan `prisma/schema.prisma` di `winklesen/main` dan `winklesen/old`; RLS aktif. Ini belum dibandingkan dengan schema Faiz terbaru.
 - Data ringkas (bukan seed penuh): v2 = 5 kriteria, 25 sub-kriteria, 5 kos riset (A04 0.93334 … A01 0.61501); v1 = 6 kriteria, 30 sub-kriteria, 10 kos teratas. Katalog 66 kos penuh **belum** dimuat (terlalu besar untuk tool Supabase); muat lewat `psql` bila perlu, bersumber dari `prisma/seed*.ts`/`saw-research-fixtures.json`, tanpa menghapus akun.
 - Akun: `superadmin@`, `seller1@`, `seller2@`, `user@` + `kosrank.com`, di kedua database. Passwordnya **acak** (bukan `admin123` dari seeder) dan disimpan di luar repo (`kuliah/keep/kosrank-deploy-2026-11-10/*-passwords.txt` di mesin pengembang). Ganti dengan SQL `UPDATE "User" SET password = <bcrypt hash>` bila perlu.
 

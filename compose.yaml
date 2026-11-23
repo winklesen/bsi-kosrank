@@ -1,4 +1,4 @@
-name: kosrank
+name: kosrank-faiz
 
 services:
   db:
@@ -29,23 +29,13 @@ services:
     environment:
       DATABASE_URL: postgresql://kosrank:${KOSRANK_DB_PASSWORD}@db:5432/kosrank
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      AUTH_TRUST_HOST: "true"
     ports:
       - "127.0.0.1:${KOSRANK_APP_PORT:-3101}:3000"
     volumes:
       - ./src:/app/src
       - ./public:/app/public
       - ./prisma:/app/prisma
-
-  e2e:
-    profiles: [test]
-    build:
-      context: .
-      dockerfile: Dockerfile.e2e
-    depends_on:
-      - app
-    environment:
-      PLAYWRIGHT_BASE_URL: http://kosrank-web:3000
-      E2E_TEST_SEEDED: ${E2E_TEST_SEEDED:-0}
 
 volumes:
   db_data:

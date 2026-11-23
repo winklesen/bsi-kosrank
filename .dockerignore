@@ -7,3 +7,11 @@ playwright-report
 test-results
 *.log
 *.pem
+.agents
+.beads
+.claude
+.codex
+.cursor
+.commandcode
+docs
+scratch

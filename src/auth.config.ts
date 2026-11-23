@@ -12,16 +12,15 @@ export const authConfig = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id
-        // @ts-ignore
-        token.role = user.role
+        token.role = (user as typeof user & { role?: string }).role
       }
       return token
     },
     async session({ session, token }) {
       if (token && session.user) {
         session.user.id = token.id as string
-        // @ts-ignore
-        session.user.role = token.role
+        const sessionUser = session.user as typeof session.user & { role?: string }
+        sessionUser.role = token.role as string | undefined
       }
       return session
     },

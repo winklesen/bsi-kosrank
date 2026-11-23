@@ -7,14 +7,17 @@ datasource db {
 }
 
 model User {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   name        String
-  email       String   @unique
+  email       String    @unique
   password    String
-  role        Role     @default(USER)
+  role        Role      @default(USER)
   phone       String?
   avatar      String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
+
+  resetToken       String?
+  resetTokenExpiry DateTime?
 
   kos               Kos[]
   bookings          Booking[]
@@ -37,13 +40,20 @@ model Kos {
   campus      String
   phone       String?
   transit     String     @default("Ojek online/kendaraan pribadi")
+  rating      Float?
   isActive    Boolean    @default(true)
-  rating              Float?
-  referenceDistanceKm Float?
-  facilityIndicators  Int[]      @default([])
   finalScore  Float?
   ranking     Int?
   createdAt   DateTime   @default(now())
+
+  // Kolom modul SPK (spesifikasi "alternatif")
+  kode          String?  @unique
+  jarakKm       Float?
+  panjangM      Float?
+  lebarM        Float?
+  fasilitasLevel Int?
+  fasilitasTeks String?
+  dipilih       Boolean  @default(true)
 
   ownerId     String?
   owner       User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
@@ -52,6 +62,7 @@ model Kos {
   facilities  KosFacility[]
   bookings    Booking[]
   chatRooms   ChatRoom[]
+  ratingKecocokan RatingKecocokan[]
 }
 
 model KosImage {
@@ -83,12 +94,24 @@ model KosFacility {
 
 model Criteria {
   id          String            @id @default(cuid())
-  code        String
+  code        String            @unique
   name        String
   weight      Float
   attribute   CriteriaAttribute
 
   subCriteria SubCriteria[]
+  ratingKecocokan RatingKecocokan[]
+}
+
+model RatingKecocokan {
+  kosId       String
+  criteriaCode String
+  nilai       Int
+
+  kos         Kos     @relation(fields: [kosId], references: [id], onDelete: Cascade)
+  kriteria    Criteria @relation(fields: [criteriaCode], references: [code], onDelete: Cascade)
+
+  @@id([kosId, criteriaCode])
 }
 
 model SubCriteria {
@@ -102,8 +125,7 @@ model SubCriteria {
 }
 
 enum Role {
-  SUPER_ADMIN
-  SELLER
+  ADMIN
   USER
 }
 
