@@ -26,7 +26,7 @@ export function KosGallery({ images, name, rank }: KosGalleryProps) {
         )}
 
         {rank && (
-          <div className="absolute top-3 left-3 bg-badge-blue text-white text-[12px] font-bold px-2.5 py-1 rounded-full">
+          <div className="absolute top-3 left-3 bg-brand-600 text-white text-[12px] font-bold px-2.5 py-1 rounded-full">
             RANK #{rank}
           </div>
         )}

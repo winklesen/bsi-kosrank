@@ -180,6 +180,44 @@ export function AlternatifManager({ items }: { items: AlternatifItem[] }) {
 
   return (
     <div className="space-y-4">
+      {/* Preview alternatif terpilih */}
+      {selectedCount > 0 && (
+        <div className="bg-white border border-brand-600/40 rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h3 className="font-display font-bold text-[14px]">
+              Preview Terpilih <span className="text-brand-700">({selectedCount})</span>
+            </h3>
+            <button
+              onClick={() => startTransition(async () => { await selectAllAlternatif(false); router.refresh(); })}
+              disabled={isPending}
+              className="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Bersihkan Pilihan
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {items.filter((i) => i.dipilih).slice(0, 20).map((i) => (
+              <span key={i.id} className="inline-flex items-center gap-1.5 bg-brand-100 border border-brand-600/30 text-brand-700 text-[12px] font-medium pl-2.5 pr-1.5 py-1 rounded-full">
+                <span className="font-bold">{i.kode ?? "-"}</span>
+                <span className="truncate max-w-[220px]">{i.name}</span>
+                <button
+                  onClick={() => toggleOne(i.id, true)}
+                  aria-label={`Batalkan pilihan ${i.name}`}
+                  className="w-4 h-4 rounded-full bg-brand-700 text-white flex items-center justify-center hover:bg-brand-600 transition-colors cursor-pointer"
+                >
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            ))}
+            {selectedCount > 20 && (
+              <span className="inline-flex items-center text-[12px] text-ink-500 px-2 py-1">
+                +{selectedCount - 20} lainnya
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-[12px] text-ink-500">
           <span className="font-semibold text-ink-900">{selectedCount}</span> dari {items.length} alternatif dipilih untuk

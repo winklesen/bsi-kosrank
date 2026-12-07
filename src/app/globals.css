@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-heading: var(--font-sans);
+  --font-display: var(--font-archivo);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,114 +47,88 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* BrandSurge Design Tokens (docs/design.md) */
-  --color-brand-900: #3B1F8C;
-  --color-brand-700: #5B2DC4;
-  --color-brand-600: #6D3FE0;
-  --color-brand-100: #EFE9FD;
-  --color-ink-900: #0F0F14;
-  --color-ink-700: #3A3A46;
-  --color-ink-500: #757585;
-  --color-line: #E6E8F0;
+  /* KosRank Warm Editorial Tokens (PilKos palette, layout MOSS) */
+  --color-brand-900: #253445; /* Deep Navy Slate: top bar, footer, tombol gelap */
+  --color-brand-700: #A8501C; /* Terracotta gelap: hover & teks aksen */
+  --color-brand-600: #C86428; /* Terracotta utama: CTA, pill aktif, indikator */
+  --color-brand-500: #E8760F; /* Aksen terang: skor SAW & highlight */
+  --color-brand-100: #F7E6D4;
+  --color-brand-50: #FBF3E8;
+  --color-ink-900: #1E293B; /* teks utama */
+  --color-ink-700: #3E4C5E;
+  --color-ink-500: #5C6B7A; /* teks sekunder muted slate */
+  --color-line: #E2D9CC; /* border tipis tegas */
+  --color-canvas: #FAF7F2; /* warm cream canvas utama */
   --color-surface: #FFFFFF;
-  --color-surface-muted: #F5F5F7;
-  --color-surface-tint: #EEF4FF;
-  --color-badge-blue: #4A9BF5;
+  --color-surface-muted: #F0EBE1;
+  --color-surface-tint: #F5EFE6;
   --color-star: #FFB400;
-  --color-eco: #2FB26B;
-  --font-display: var(--font-jakarta);
+  --color-eco: #2E7D5B;
 }
 
 :root {
-  /* shadcn tokens — remapped to BrandSurge (docs/design.md) */
-  --background: #FFFFFF;
-  --foreground: #0F0F14;
+  /* shadcn tokens — remapped ke palet Warm Editorial KosRank */
+  --background: #FAF7F2;
+  --foreground: #1E293B;
   --card: #FFFFFF;
-  --card-foreground: #0F0F14;
+  --card-foreground: #1E293B;
   --popover: #FFFFFF;
-  --popover-foreground: #0F0F14;
-  --primary: #5B2DC4;
+  --popover-foreground: #1E293B;
+  --primary: #C86428;
   --primary-foreground: #FFFFFF;
-  --secondary: #EFE9FD;
-  --secondary-foreground: #5B2DC4;
-  --muted: #F5F5F7;
-  --muted-foreground: #757585;
-  --accent: #EFE9FD;
-  --accent-foreground: #5B2DC4;
+  --secondary: #F0EBE1;
+  --secondary-foreground: #A8501C;
+  --muted: #F0EBE1;
+  --muted-foreground: #5C6B7A;
+  --accent: #F7E6D4;
+  --accent-foreground: #A8501C;
   --destructive: #DC2626;
-  --border: #E6E8F0;
-  --input: #E6E8F0;
-  --ring: #D4C5F9;
-  --chart-1: #5B2DC4;
-  --chart-2: #4A9BF5;
-  --chart-3: #2FB26B;
-  --chart-4: #FFB400;
-  --chart-5: #6D3FE0;
-  --radius: 12px;
+  --border: #E2D9CC;
+  --input: #E2D9CC;
+  --ring: #C86428;
+  --chart-1: #C86428;
+  --chart-2: #253445;
+  --chart-3: #5C6B7A;
+  --chart-4: #E8760F;
+  --chart-5: #A8501C;
+  --radius: 10px;
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #3A3A46;
-  --sidebar-primary: #5B2DC4;
+  --sidebar-foreground: #3E4C5E;
+  --sidebar-primary: #C86428;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EFE9FD;
-  --sidebar-accent-foreground: #5B2DC4;
-  --sidebar-border: #E6E8F0;
-  --sidebar-ring: #D4C5F9;
+  --sidebar-accent: #F7E6D4;
+  --sidebar-accent-foreground: #A8501C;
+  --sidebar-border: #E2D9CC;
+  --sidebar-ring: #C86428;
 }
-
-/* BrandSurge gradient tokens (docs/design.md §2/§11) */
-:root {
-  --grad-hero: linear-gradient(180deg, #C7E6FA, #9ED2F5);
-  --grad-drinkware: linear-gradient(180deg, #8DB8F2, #6FA0EA);
-  --grad-bags: linear-gradient(180deg, #9FD0F5, #7BB6EE);
-  --grad-tech: linear-gradient(180deg, #B8A2F2, #9C86E8);
-  --grad-apparel: linear-gradient(180deg, #F7C95A, #F2A93B);
-  --grad-office: linear-gradient(180deg, #5E9BE8, #3F7FD6);
-  --grad-headwear: linear-gradient(180deg, #F6A9C9, #F28DB8);
-  --grad-express: linear-gradient(180deg, #A9DFF7, #8CCBF2);
-  --grad-premium: linear-gradient(180deg, #A98BF0, #8E70E6);
-  --grad-eco: linear-gradient(180deg, #8FE0AE, #62CF8F);
-  --grad-cta: linear-gradient(135deg, #6AA9F8, #3D6FED);
-}
-
-@utility bg-grad-hero { background-image: var(--grad-hero); }
-@utility bg-grad-drinkware { background-image: var(--grad-drinkware); }
-@utility bg-grad-bags { background-image: var(--grad-bags); }
-@utility bg-grad-tech { background-image: var(--grad-tech); }
-@utility bg-grad-apparel { background-image: var(--grad-apparel); }
-@utility bg-grad-office { background-image: var(--grad-office); }
-@utility bg-grad-headwear { background-image: var(--grad-headwear); }
-@utility bg-grad-express { background-image: var(--grad-express); }
-@utility bg-grad-premium { background-image: var(--grad-premium); }
-@utility bg-grad-eco { background-image: var(--grad-eco); }
-@utility bg-grad-cta { background-image: var(--grad-cta); }
 
 .dark {
-  --background: #0F0F14;
-  --foreground: #F5F5F7;
-  --card: #17171E;
-  --card-foreground: #F5F5F7;
-  --popover: #17171E;
-  --popover-foreground: #F5F5F7;
-  --primary: #6D3FE0;
+  --background: #16202B;
+  --foreground: #F5EFE6;
+  --card: #1E293B;
+  --card-foreground: #F5EFE6;
+  --popover: #1E293B;
+  --popover-foreground: #F5EFE6;
+  --primary: #E8760F;
   --primary-foreground: #FFFFFF;
-  --secondary: #23232C;
-  --secondary-foreground: #F5F5F7;
-  --muted: #23232C;
-  --muted-foreground: #A0A0AE;
-  --accent: #2A2440;
-  --accent-foreground: #D4C5F9;
+  --secondary: #253445;
+  --secondary-foreground: #F5EFE6;
+  --muted: #253445;
+  --muted-foreground: #9AA7B4;
+  --accent: #3A2A1C;
+  --accent-foreground: #F0C894;
   --destructive: #DC2626;
-  --border: #2A2A34;
-  --input: #2A2A34;
-  --ring: #6D3FE0;
-  --sidebar: #17171E;
-  --sidebar-foreground: #F5F5F7;
-  --sidebar-primary: #6D3FE0;
+  --border: #2C3A48;
+  --input: #2C3A48;
+  --ring: #E8760F;
+  --sidebar: #1E293B;
+  --sidebar-foreground: #F5EFE6;
+  --sidebar-primary: #E8760F;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #2A2440;
-  --sidebar-accent-foreground: #D4C5F9;
-  --sidebar-border: #2A2A34;
-  --sidebar-ring: #6D3FE0;
+  --sidebar-accent: #253445;
+  --sidebar-accent-foreground: #F0C894;
+  --sidebar-border: #2C3A48;
+  --sidebar-ring: #E8760F;
 }
 
 @layer base {
@@ -162,7 +136,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-canvas text-ink-900;
   }
   html {
     @apply font-sans;

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Source_Sans_3, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Source_Sans_3, JetBrains_Mono, Archivo } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-sans" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
 
 // Halaman yang membaca database dirender saat request, bukan saat build Netlify.
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body className={`${sourceSans.variable} ${jetbrainsMono.variable} ${jakarta.variable} font-sans antialiased`}>
+      <body className={`${sourceSans.variable} ${jetbrainsMono.variable} ${archivo.variable} font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Star, Check } from "lucide-react";
+import { MapPin, Star } from "lucide-react";
 
 interface KosCardProps {
   kos: {
@@ -11,6 +11,7 @@ interface KosCardProps {
     address: string;
     genderType: string;
     campus: string;
+    rating?: number | null;
     finalScore?: number | null;
     ranking?: number | null;
     image?: string | null;
@@ -21,119 +22,95 @@ interface KosCardProps {
   dynamicRank?: number;
 }
 
+const GENDER_LABEL: Record<string, string> = {
+  PUTRA: "Putra",
+  PUTRI: "Putri",
+  CAMPUR: "Campur",
+};
+
 export function KosCard({ kos, distanceMeters, dynamicScore, dynamicRank }: KosCardProps) {
-  const genderLabel: Record<string, string> = {
-    PUTRA: "Putra",
-    PUTRI: "Putri",
-    CAMPUR: "Campur",
-  };
-
-  const genderColor: Record<string, string> = {
-    PUTRA: "bg-surface-tint text-[#3D6FED]",
-    PUTRI: "bg-[#FDEDF3] text-[#D14D8B]",
-    CAMPUR: "bg-brand-100 text-brand-700",
-  };
-
   const imageUrl = kos.image || (kos.images && kos.images[0]?.url);
-  const displayRank = dynamicRank || kos.ranking;
-  const displayScore = dynamicScore || kos.finalScore;
-
-  // Map score to stars (5 stars max)
-  const scoreVal = displayScore || 0.8; // default fallback
-  const starsCount = Math.round(scoreVal * 5);
+  const area = kos.address.split(",")[0].trim();
+  const rank = dynamicRank ?? kos.ranking;
+  const score = dynamicScore ?? kos.finalScore;
+  const distanceLabel =
+    distanceMeters === undefined
+      ? null
+      : distanceMeters >= 1000
+        ? `${(distanceMeters / 1000).toFixed(1)} km`
+        : `${Math.round(distanceMeters)} m`;
 
   return (
-    <Link href={`/kos/${kos.slug}`} className="block h-full focus-visible:outline-2 focus-visible:outline-brand-600 rounded-xl">
-      <div className="group bg-surface-muted rounded-xl p-2 h-full flex flex-col transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_4px_16px_rgba(15,15,20,0.08)] text-left">
-        {/* Image (square, rounded — design.md §5.10) */}
-        <div className="aspect-square w-full bg-white flex items-center justify-center overflow-hidden rounded-lg relative mb-2.5">
+    <Link
+      href={`/kos/${kos.slug}`}
+      className="block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-brand-600"
+    >
+      <article className="group h-full flex flex-col bg-white border border-line rounded-xl overflow-hidden text-left transition-all duration-200 hover:border-brand-600/70 hover:shadow-[0_12px_32px_rgba(37,52,69,0.10)] hover:-translate-y-0.5">
+        {/* Foto */}
+        <div className="relative aspect-[4/3] bg-surface-tint overflow-hidden">
           {imageUrl ? (
             <img
               src={imageUrl}
               alt={`Foto ${kos.name}`}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="flex flex-col items-center gap-2 text-ink-500/40 bg-surface-tint w-full h-full justify-center">
-              <MapPin className="w-10 h-10" />
-              <span className="text-[11px]">Foto Kos</span>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-ink-500/50">
+              <MapPin className="w-8 h-8" aria-hidden="true" />
+              <span className="text-[11px]">Belum ada foto</span>
             </div>
           )}
 
-          {displayRank && (
-            <div className="absolute top-2 left-2 bg-badge-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-              RANK #{displayRank}
-            </div>
+          {rank != null && (
+            <span
+              className={`absolute top-2.5 left-2.5 text-[10px] font-bold tracking-[0.06em] px-2 py-1 rounded-md text-white ${
+                rank === 1 ? "bg-brand-600" : "bg-brand-900"
+              }`}
+            >
+              RANK #{rank}
+            </span>
           )}
 
-          {/* Gender badge */}
-          <span className={`absolute bottom-2 right-2 text-[10px] px-2 py-0.5 rounded-full font-semibold ${genderColor[kos.genderType]}`}>
-            {genderLabel[kos.genderType]}
+          <span className="absolute top-2.5 right-2.5 bg-white/95 border border-line text-ink-700 text-[10px] font-semibold px-2 py-0.5 rounded-full">
+            {GENDER_LABEL[kos.genderType] ?? kos.genderType}
           </span>
         </div>
 
-        {/* Content */}
-        <div className="flex-grow flex flex-col justify-between px-1 pb-1">
-          <div className="space-y-1">
-            <h3 className="font-display text-[13px] leading-[18px] text-ink-900 line-clamp-2 font-semibold group-hover:text-brand-600 transition-colors">
-              {kos.name}
-            </h3>
+        {/* Konten */}
+        <div className="flex flex-col flex-1 p-3.5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-500">{area}</p>
+          <h3 className="font-display font-semibold text-[14px] leading-snug text-ink-900 truncate mt-0.5 group-hover:text-brand-700 transition-colors">
+            {kos.name}
+          </h3>
 
-            {/* Rating (score → stars) */}
-            <div className="flex items-center gap-1.5 text-[11px]">
-              <div className="flex items-center text-star" aria-hidden="true">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-3 h-3 ${i < starsCount ? "fill-star text-star" : "text-line"}`}
-                  />
-                ))}
-              </div>
-              <span className="text-brand-600 font-semibold">
-                {scoreVal ? `${(scoreVal * 100).toFixed(0)}% Cocok` : "N/A"}
+          <div className="flex items-center gap-2.5 text-[11px] text-ink-500 mt-1.5">
+            {kos.rating != null && (
+              <span className="flex items-center gap-1">
+                <Star className="w-3 h-3 fill-star text-star" aria-hidden="true" />
+                <span className="font-semibold text-ink-900">{kos.rating.toFixed(1)}</span>
               </span>
-            </div>
+            )}
+            {distanceLabel && <span>{distanceLabel} dari UBSI</span>}
+          </div>
 
-            {/* Location meta */}
-            <div className="text-[11px] text-ink-500 space-y-0.5 pt-0.5">
-              <div className="flex items-center gap-1">
-                <MapPin className="w-3 h-3 flex-shrink-0" />
-                <span className="truncate">{kos.campus}</span>
-              </div>
-              {distanceMeters !== undefined && (
-                <div className="text-[11px] font-semibold text-eco">
-                  {distanceMeters >= 1000
-                    ? `${(distanceMeters / 1000).toFixed(1)} km`
-                    : `${distanceMeters} m`}{" "}
-                  dari titik acuan
-                </div>
+          <div className="flex items-end justify-between gap-2 mt-auto pt-3 border-t border-line">
+            <div className="min-w-0">
+              {score != null && (
+                <span className="inline-flex items-center bg-brand-50 text-brand-700 text-[11px] font-bold px-2 py-0.5 rounded-full">
+                  Cocok {Math.round(score * 100)}%
+                </span>
               )}
             </div>
-          </div>
-
-          <div className="pt-2.5 mt-1.5 border-t border-line">
-            {/* Price row */}
-            <div className="flex items-baseline gap-0.5 text-ink-900">
-              <span className="text-[11px] font-normal">Rp</span>
-              <span className="text-[16px] font-bold leading-none font-display">
-                {kos.price.toLocaleString("id-ID")}
+            <p className="text-right flex-shrink-0">
+              <span className="font-display font-bold text-[15px] text-ink-900">
+                Rp{kos.price.toLocaleString("id-ID")}
               </span>
-              <span className="text-[10px] text-ink-500 font-normal ml-0.5">/bulan</span>
-            </div>
-
-            {/* Meta row */}
-            <div className="flex items-center justify-between mt-1.5">
-              <span className="text-[10px] text-ink-500">Ukuran: {kos.roomSize}</span>
-              <span className="flex items-center gap-1 text-[10px] font-semibold text-brand-700">
-                <span className="bg-brand-700 text-white p-0.5 rounded-full flex items-center justify-center w-3 h-3">
-                  <Check className="w-2 h-2 stroke-[3]" />
-                </span>
-                SAW
-              </span>
-            </div>
+              <span className="block text-[10px] text-ink-500">/bulan</span>
+            </p>
           </div>
         </div>
-      </div>
+      </article>
     </Link>
   );
 }

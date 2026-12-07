@@ -102,61 +102,52 @@ export function KriteriaManager({ criteria }: { criteria: KriteriaItem[] }) {
 
   return (
     <div className="space-y-4">
-      {criteria.length === 0 ? (
-        <div className="bg-white border border-line rounded-2xl py-12 text-center">
-          <p className="text-[14px] font-semibold text-ink-900">Belum ada kriteria</p>
-          <p className="text-[13px] text-ink-500 mt-1">
-            Klik "Tambah Kriteria" atau gunakan "Pulihkan Default" di Beranda Modul untuk mengembalikan rubrik data_kost.xlsx.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[12px] text-ink-500 max-w-2xl">
-              Kriteria C1-C5 terhubung ke nilai mentah (skor otomatis). Kriteria tambahan (C6 dan seterusnya)
-              mulai dengan skor 20 untuk semua alternatif. Sub kriteria dikelola di halaman terpisah.
-            </p>
-            <Button onClick={() => { setError(""); setWarning(""); setCreate({ name: "", attribute: "BENEFIT", weight: "0.1" }); }} className="rounded-xl h-9">
-              <Plus className="w-4 h-4 mr-1.5" /> Tambah Kriteria
-            </Button>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <p className="text-[12px] text-ink-500 max-w-2xl">
+          Kriteria C1-C5 terhubung ke nilai mentah (skor otomatis). Kriteria tambahan (C6 dan seterusnya)
+          mulai dengan skor 20 untuk semua alternatif. Sub kriteria dikelola di halaman terpisah.
+        </p>
+        <Button onClick={() => { setError(""); setWarning(""); setCreate({ name: "", attribute: "BENEFIT", weight: "0.1" }); }} className="rounded-xl h-9">
+          <Plus className="w-4 h-4 mr-1.5" /> Tambah Kriteria
+        </Button>
+      </div>
+
+      {create && (
+        <div className="bg-white border border-brand-600/40 rounded-2xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display font-bold text-[15px]">Tambah Kriteria Baru</h3>
+            <button onClick={() => setCreate(null)} aria-label="Tutup form" className="p-1 rounded-lg hover:bg-surface-muted cursor-pointer">
+              <X className="w-4 h-4 text-ink-500" />
+            </button>
           </div>
-
-          {create && (
-            <div className="bg-white border border-brand-600/40 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display font-bold text-[15px]">Tambah Kriteria Baru</h3>
-                <button onClick={() => setCreate(null)} aria-label="Tutup form" className="p-1 rounded-lg hover:bg-surface-muted cursor-pointer">
-                  <X className="w-4 h-4 text-ink-500" />
-                </button>
-              </div>
-              <p className="text-[11px] text-ink-500 -mt-2">
-                Kode ditentukan otomatis sebagai lanjutan urutan (C6, C7, dan seterusnya).
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-ink-500">Nama Kriteria</Label>
-                  <Input value={create.name} onChange={(e) => setCreate({ ...create, name: e.target.value })} required placeholder="Contoh: Keamanan" className="rounded-lg" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-ink-500">Jenis</Label>
-                  <select value={create.attribute} onChange={(e) => setCreate({ ...create, attribute: e.target.value as "COST" | "BENEFIT" })} className="w-full border border-line rounded-lg px-3 py-2 text-[13px] bg-white h-10 cursor-pointer">
-                    <option value="BENEFIT">Benefit</option>
-                    <option value="COST">Cost</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-ink-500">Bobot</Label>
-                  <Input type="number" min={0} max={1} step={0.05} value={create.weight} onChange={(e) => setCreate({ ...create, weight: e.target.value })} required className="rounded-lg" />
-                </div>
-              </div>
-              <Button onClick={submitCreate} disabled={isPending} className="rounded-xl">
-                {isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Menyimpan...</> : "Simpan Kriteria"}
-              </Button>
+          <p className="text-[11px] text-ink-500 -mt-2">
+            Kode ditentukan otomatis sebagai lanjutan urutan (C6, C7, dan seterusnya).
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-ink-500">Nama Kriteria</Label>
+              <Input value={create.name} onChange={(e) => setCreate({ ...create, name: e.target.value })} required placeholder="Contoh: Keamanan" className="rounded-lg" />
             </div>
-          )}
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-ink-500">Jenis</Label>
+              <select value={create.attribute} onChange={(e) => setCreate({ ...create, attribute: e.target.value as "COST" | "BENEFIT" })} className="w-full border border-line rounded-lg px-3 py-2 text-[13px] bg-white h-10 cursor-pointer">
+                <option value="BENEFIT">Benefit</option>
+                <option value="COST">Cost</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-ink-500">Bobot</Label>
+              <Input type="number" min={0} max={1} step={0.05} value={create.weight} onChange={(e) => setCreate({ ...create, weight: e.target.value })} required className="rounded-lg" />
+            </div>
+          </div>
+          <Button onClick={submitCreate} disabled={isPending} className="rounded-xl">
+            {isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Menyimpan...</> : "Simpan Kriteria"}
+          </Button>
+        </div>
+      )}
 
-          {error && (
-            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>
+      {error && (
+        <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>
           )}
           {warning && (
             <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{warning}</div>
@@ -185,6 +176,13 @@ export function KriteriaManager({ criteria }: { criteria: KriteriaItem[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
+            {criteria.length === 0 && (
+              <tr>
+                <td colSpan={5} className="py-10 text-center text-[13px] text-ink-500">
+                  Belum ada kriteria. Tambahkan manual di atas, atau "Pulihkan Default" dari Beranda Modul.
+                </td>
+              </tr>
+            )}
             {criteria.map((c) => {
               const edit = editOf(c);
               const dirty = edits[c.id] !== undefined;
@@ -254,8 +252,6 @@ export function KriteriaManager({ criteria }: { criteria: KriteriaItem[] }) {
           </tbody>
         </table>
       </div>
-        </>
-      )}
     </div>
   );
 }

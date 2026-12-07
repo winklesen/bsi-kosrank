@@ -66,7 +66,7 @@ export function HasilTable({ rows }: { rows: HasilRow[] }) {
             <tr key={r.kode} className={r.peringkat === 1 ? "bg-brand-100/40" : "hover:bg-surface-muted/60 transition-colors"}>
               <td className="px-3.5 py-2.5 text-[13px] font-display font-bold">
                 {r.peringkat === 1 ? (
-                  <span className="bg-badge-blue text-white text-[11px] font-bold px-2 py-0.5 rounded-full">#{r.peringkat}</span>
+                  <span className="bg-brand-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">#{r.peringkat}</span>
                 ) : (
                   r.peringkat
                 )}

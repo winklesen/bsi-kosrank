@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Calculator, Award, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Award } from "lucide-react";
 import { getSAWCalculationDetails, roundHalfUp2 } from "@/features/saw/engine";
+import { Reveal } from "@/components/Reveal";
 
 // Data live: recompute tiap request (kriteria bisa berubah dari panel admin)
 export const dynamic = "force-dynamic";
@@ -14,6 +15,18 @@ const ALTERNATIVES = [
   "Kost Singgahsini DFlory Tipe B Cinere Depok",
   "Kost Rumah Nimas Sawangan Depok",
 ];
+
+function SectionHeader({ num, title, icon: Icon }: { num: string; title: string; icon?: typeof Award }) {
+  return (
+    <div className="flex items-center gap-3 mb-3">
+      <span className="font-display font-extrabold text-[15px] text-brand-600">{num}</span>
+      <h2 className="font-display font-bold text-[17px] text-ink-900 flex items-center gap-2">
+        {title}
+        {Icon && <Icon className="w-4.5 h-4.5 text-brand-600" aria-hidden="true" />}
+      </h2>
+    </div>
+  );
+}
 
 export default async function SawPublicPage() {
   const caseKos = await prisma.kos.findMany({
@@ -35,7 +48,7 @@ export default async function SawPublicPage() {
   if (details.criteriaList.length === 0) {
     return (
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left text-ink-900">
-        <div className="flex flex-col items-center justify-center py-12 bg-surface-tint rounded-2xl border border-line text-center">
+        <div className="flex flex-col items-center justify-center py-12 bg-surface-tint rounded-xl border border-line text-center">
           <p className="font-display font-semibold text-[15px] text-ink-900">Kriteria belum diatur</p>
           <p className="text-[13px] text-ink-500 mt-1">
             Perhitungan SAW butuh kriteria. Pulihkan rubrik bawaan dari modul SPK di{" "}
@@ -47,15 +60,12 @@ export default async function SawPublicPage() {
   }
 
   const codeByKosId = new Map(orderedKos.map((k, i) => [k.id, `A0${i + 1}`]));
-  const kosById = new Map(details.kosList.map((k) => [k.id, k]));
-  const scoreById = new Map(details.ranked.map((r) => [r.kos.id, r]));
 
   // Empty state: 5 alternatif studi kasus belum ada di database
   if (orderedKos.length === 0) {
     return (
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left text-ink-900">
-        <div className="flex flex-col items-center justify-center py-12 bg-surface-tint rounded-2xl border border-line text-center">
-          <Calculator className="w-12 h-12 mb-3 text-ink-500/40" />
+        <div className="flex flex-col items-center justify-center py-12 bg-surface-tint rounded-xl border border-line text-center">
           <p className="font-display font-semibold text-[15px] text-ink-900">Data studi kasus belum tersedia</p>
           <p className="text-[13px] text-ink-500 mt-1 max-w-md leading-relaxed">
             Lima alternatif perhitungan SAW (A01-A05) belum ada di database. Jalankan{" "}
@@ -67,33 +77,45 @@ export default async function SawPublicPage() {
     );
   }
 
-  const thClass = "px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-ink-500";
+  const scoreById = new Map(details.ranked.map((r) => [r.kos.id, r]));
+
+  const thClass = "px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-ink-500";
   const tdClass = "px-3 py-2 text-[13px] text-ink-900 border-t border-line";
+  const cardClass = "bg-white border border-line rounded-xl overflow-hidden overflow-x-auto";
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-left text-ink-900">
-      {/* Header */}
-      <div className="mb-6 border-b border-line pb-4">
-        <div className="flex items-center gap-2 text-[13px] text-ink-500 mb-2">
-          <Link href="/" className="hover:text-brand-600 transition-colors">Beranda</Link>
-          <span>/</span>
-          <span className="font-semibold text-ink-900">Perhitungan SAW</span>
-        </div>
-        <h1 className="font-display text-[26px] md:text-[30px] leading-[1.2] font-bold tracking-[-0.02em] flex items-center gap-2">
-          <Calculator className="w-6 h-6 text-brand-700" />
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 text-left text-ink-900">
+      {/* Header editorial */}
+      <div className="mb-8">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600">Transparansi</p>
+        <h1 className="font-display font-extrabold uppercase text-[30px] md:text-[38px] leading-[1.0] tracking-[-0.02em] text-ink-900 mt-2">
           Perhitungan SAW
         </h1>
-        <p className="text-[13px] text-ink-500 mt-1.5 max-w-3xl leading-relaxed">
-          Transparansi penuh metode <span className="font-semibold text-ink-900">Simple Additive Weighting</span>:
-          lima kriteria berbobot, matriks keputusan, normalisasi, hingga ranking akhir, dihitung langsung dari 5
-          alternatif studi kasus sesuai <span className="font-mono text-[12px]">data_kost.xlsx</span>. Halaman ini terbuka untuk publik.
+        <p className="text-[13.5px] text-ink-500 mt-2 max-w-3xl leading-relaxed">
+          Seluruh langkah metode <span className="font-semibold text-ink-900">Simple Additive Weighting</span>{" "}
+          dibuka untuk publik: lima kriteria berbobot, matriks keputusan, normalisasi, hingga ranking akhir,
+          dihitung langsung dari 5 alternatif studi kasus sesuai{" "}
+          <span className="font-mono text-[12px]">data_kost.xlsx</span>.
         </p>
+
+        {/* Ringkasan bobot dari data live */}
+        <div className="flex flex-wrap gap-2 mt-4">
+          {details.criteriaList.map((c) => (
+            <span
+              key={c.id}
+              className="text-[11px] font-semibold bg-white border border-line rounded-full px-3 py-1 text-ink-700"
+            >
+              {c.code} <span className="font-mono font-bold text-brand-700">{c.weight.toFixed(2)}</span>
+              <span className="text-ink-500"> · {c.attribute}</span>
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* 1. Kriteria & Bobot */}
-      <section className="mb-8">
-        <h2 className="font-display text-[16px] font-bold mb-3">1. Kriteria &amp; Bobot</h2>
-        <div className="bg-white border border-line rounded-2xl overflow-hidden overflow-x-auto">
+      <Reveal className="mb-9">
+        <SectionHeader num="01" title="Kriteria & Bobot" />
+        <div className={cardClass}>
           <table className="w-full min-w-[640px]">
             <thead className="bg-surface-muted">
               <tr>
@@ -117,7 +139,13 @@ export default async function SawPublicPage() {
                     <td className={tdClass}>{c.name}</td>
                     <td className={`${tdClass} font-mono`}>{c.weight.toFixed(2)}</td>
                     <td className={tdClass}>
-                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${c.attribute === "COST" ? "bg-[#FDEDF3] text-[#D14D8B]" : "bg-brand-100 text-brand-700"}`}>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          c.attribute === "COST"
+                            ? "bg-surface-muted text-ink-700"
+                            : "bg-brand-100 text-brand-700"
+                        }`}
+                      >
                         {c.attribute}
                       </span>
                     </td>
@@ -128,12 +156,12 @@ export default async function SawPublicPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
       {/* 2. Alternatif */}
-      <section className="mb-8">
-        <h2 className="font-display text-[16px] font-bold mb-3">2. Alternatif Kos</h2>
-        <div className="bg-white border border-line rounded-2xl overflow-hidden overflow-x-auto">
+      <Reveal className="mb-9">
+        <SectionHeader num="02" title="Alternatif Kos" />
+        <div className={cardClass}>
           <table className="w-full min-w-[640px]">
             <thead className="bg-surface-muted">
               <tr>
@@ -161,12 +189,12 @@ export default async function SawPublicPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
       {/* 3. Matriks Keputusan (X) */}
-      <section className="mb-8">
-        <h2 className="font-display text-[16px] font-bold mb-3">3. Matriks Keputusan (X)</h2>
-        <div className="bg-white border border-line rounded-2xl overflow-hidden overflow-x-auto">
+      <Reveal className="mb-9">
+        <SectionHeader num="03" title="Matriks Keputusan (X)" />
+        <div className={cardClass}>
           <table className="w-full min-w-[560px]">
             <thead className="bg-surface-muted">
               <tr>
@@ -190,15 +218,15 @@ export default async function SawPublicPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
       {/* 4. Matriks Ternormalisasi (R) */}
-      <section className="mb-8">
-        <h2 className="font-display text-[16px] font-bold mb-3">4. Matriks Ternormalisasi (R)</h2>
+      <Reveal className="mb-9">
+        <SectionHeader num="04" title="Matriks Ternormalisasi (R)" />
         <p className="text-[12px] text-ink-500 mb-3">
           Benefit: r<sub>ij</sub> = x<sub>ij</sub> / max(x<sub>ij</sub>) · Cost: r<sub>ij</sub> = min(x<sub>ij</sub>) / x<sub>ij</sub>
         </p>
-        <div className="bg-white border border-line rounded-2xl overflow-hidden overflow-x-auto">
+        <div className={cardClass}>
           <table className="w-full min-w-[560px]">
             <thead className="bg-surface-muted">
               <tr>
@@ -222,39 +250,43 @@ export default async function SawPublicPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
       {/* 5. Perkalian W*R */}
-      <section className="mb-8">
-        <h2 className="font-display text-[16px] font-bold mb-3">5. Perkalian W × R (Skor Akhir)</h2>
+      <Reveal className="mb-9">
+        <SectionHeader num="05" title="Perkalian W × R (Skor Akhir)" />
         <div className="space-y-2.5">
           {orderedKos.map((k, i) => {
             const r = scoreById.get(k.id);
             if (!r) return null;
+            const pct = Math.min(100, Math.round(r.score * 100));
             return (
-              <div key={k.id} className="bg-white border border-line rounded-xl p-3.5">
+              <div key={k.id} className="bg-white border border-line rounded-xl p-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <span className="text-[13px] font-semibold">A0{i + 1} · {k.name}</span>
+                  <span className="text-[13px] font-semibold">
+                    <span className="font-display font-bold text-brand-600 mr-1.5">A0{i + 1}</span>
+                    {k.name}
+                  </span>
                   <span className="font-display text-[18px] font-bold text-brand-700">
                     {roundHalfUp2(r.score).toFixed(2)}
                   </span>
                 </div>
-                <p className="text-[11px] font-mono text-ink-500 mt-1 leading-relaxed">
+                <div className="h-1.5 bg-surface-muted rounded-full mt-2 overflow-hidden" aria-hidden="true">
+                  <div className="h-full bg-brand-600 rounded-full" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="text-[11px] font-mono text-ink-500 mt-2 leading-relaxed">
                   {details.criteriaList.map((c) => `(${c.weight} × ${(details.normalMatrix[k.id]?.[c.code] ?? 0).toFixed(4)})`).join(" + ")}
                 </p>
               </div>
             );
           })}
         </div>
-      </section>
+      </Reveal>
 
       {/* 6. Ranking */}
-      <section className="mb-8">
-        <h2 className="font-display text-[16px] font-bold mb-3 flex items-center gap-2">
-          <Award className="w-5 h-5 text-brand-700" />
-          6. Ranking Akhir
-        </h2>
-        <div className="bg-white border border-line rounded-2xl overflow-hidden overflow-x-auto">
+      <Reveal className="mb-8">
+        <SectionHeader num="06" title="Ranking Akhir" icon={Award} />
+        <div className={cardClass}>
           <table className="w-full min-w-[560px]">
             <thead className="bg-surface-muted">
               <tr>
@@ -268,10 +300,10 @@ export default async function SawPublicPage() {
               {details.ranked.map((r, idx) => {
                 const code = codeByKosId.get(r.kos.id);
                 return (
-                  <tr key={r.kos.id} className={idx === 0 ? "bg-brand-100/40" : ""}>
+                  <tr key={r.kos.id} className={idx === 0 ? "bg-brand-50" : ""}>
                     <td className={`${tdClass} font-display font-bold`}>
                       {idx === 0 ? (
-                        <span className="bg-badge-blue text-white text-[11px] font-bold px-2 py-0.5 rounded-full">#{idx + 1}</span>
+                        <span className="bg-brand-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">#{idx + 1}</span>
                       ) : (
                         `#${idx + 1}`
                       )}
@@ -289,13 +321,13 @@ export default async function SawPublicPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
       <div className="flex items-start gap-2 text-[11px] text-ink-500 leading-relaxed bg-surface-tint border border-line rounded-xl p-3.5">
-        <ArrowLeft className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+        <ArrowLeft className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           Catatan: perhitungan di atas dihitung ulang langsung dari data live (kriteria di database) untuk 5 alternatif
-          studi kasus. Ranking global seluruh kos tersedia di halaman <Link href="/explore" className="text-brand-700 font-semibold hover:underline">Eksplor</Link>.
+          studi kasus. Ranking global seluruh kos tersedia di halaman <Link href="/explore" className="text-brand-700 font-semibold hover:underline">Cari Kos</Link>.
         </span>
       </div>
     </div>

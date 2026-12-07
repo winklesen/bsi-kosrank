@@ -119,7 +119,8 @@ async function getCriteriaWeightsForEditor() {
 }
 
 export async function SpkHasilSection({ base, tipe }: { base: string; tipe?: string }) {
-  const criteriaCount = await prisma.criteria.count();
+  const criteria = await prisma.criteria.findMany({ orderBy: { code: "asc" } });
+  const criteriaCount = criteria.length;
   const rows = await getSpkRanking(
     tipe === "PUTRA" || tipe === "PUTRI" || tipe === "CAMPUR" ? tipe : undefined
   );
@@ -153,6 +154,42 @@ export async function SpkHasilSection({ base, tipe }: { base: string; tipe?: str
       ) : (
         <HasilTable rows={rows} />
       )}
+
+      <div className="bg-white border border-line rounded-2xl p-5 space-y-2.5">
+        <h2 className="font-display font-bold text-[14px] flex items-center gap-2">
+          <Calculator className="w-4.5 h-4.5 text-brand-700" />
+          Cara Perhitungan SAW
+        </h2>
+        <ol className="space-y-1.5 text-[12px] text-ink-700 leading-relaxed list-decimal list-inside">
+          <li>
+            <span className="font-semibold text-ink-900">Skor kriteria:</span> setiap alternatif dinilai per
+            kriteria memakai rubrik skor 20-100 (C1 harga, C2 fasilitas, C3 jarak, C4 ukuran ruangan,
+            C5 rating). Rincian rubrik ada di halaman Sub Kriteria.
+          </li>
+          <li>
+            <span className="font-semibold text-ink-900">Normalisasi (R):</span> benefit (C2, C4, C5)
+            memakai R = X ÷ max(X); cost (C1, C3) memakai R = min(X) ÷ X. Min dan max dihitung atas
+            himpunan alternatif yang sedang dirangking di halaman ini.
+          </li>
+          <li>
+            <span className="font-semibold text-ink-900">Nilai preferensi (V):</span> V = jumlah dari
+            bobot × R untuk semua kriteria.
+          </li>
+          <li>
+            <span className="font-semibold text-ink-900">Perangkingan:</span> alternatif diurutkan dari V
+            terbesar; peringkat 1 adalah kos terbaik. V ditampilkan 4 desimal.
+          </li>
+        </ol>
+        {criteria.length > 0 && (
+          <p className="text-[12px] text-ink-500 leading-relaxed">
+            <span className="font-semibold text-ink-900">Bobot aktif:</span>{" "}
+            {criteria
+              .map((c) => `${c.code} ${c.name} ${(c.weight * 100).toFixed(0)}% (${c.attribute.toLowerCase()})`)
+              .join(", ")}
+            . Ubah bobot di halaman <Link href={`${base}/bobot`} className="text-brand-700 font-semibold hover:underline">Bobot Kriteria</Link>.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

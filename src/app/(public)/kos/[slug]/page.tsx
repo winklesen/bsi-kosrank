@@ -28,9 +28,9 @@ export default async function KosDetailPage({
   };
 
   const genderColor: Record<string, string> = {
-    PUTRA: "bg-surface-tint text-[#3D6FED]",
-    PUTRI: "bg-[#FDEDF3] text-[#D14D8B]",
-    CAMPUR: "bg-brand-100 text-brand-700",
+    PUTRA: "bg-surface-muted text-ink-700",
+    PUTRI: "bg-surface-muted text-ink-700",
+    CAMPUR: "bg-surface-muted text-ink-700",
   };
 
   const roomFacilities = kos.facilities.filter((f) => f.facility.type === "ROOM");
